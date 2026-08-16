@@ -22,12 +22,29 @@ type Setup = {
 };
 
 const STORAGE_KEY = "service-standard-onboarding-v1";
+const LICENSE_STORAGE_KEY = "coaching-hospitality-license-v1";
 const blankSetup: Setup = {
   businessName: "",
   businessType: "Restaurant",
   team: [],
   completed: false,
 };
+
+type LicenseState = "checking" | "locked" | "verifying" | "unlocked";
+type SavedLicense = { key: string; verifiedAt: string };
+
+async function requestLicenseVerification(licenseKey: string) {
+  const response = await fetch("/api/license/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ licenseKey }),
+  });
+  const result = await response.json() as { valid?: boolean; message?: string };
+  return {
+    valid: response.ok && result.valid === true,
+    message: result.message ?? "We could not verify that licence key.",
+  };
+}
 
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const initialsFor = (name: string) => name.trim().split(/\s+/).filter(Boolean).map((word) => word[0]).join("").toUpperCase();
@@ -83,6 +100,8 @@ export default function Home() {
   const [step, setStep] = useState(0);
   const [data, setData] = useState<Setup>(blankSetup);
   const [loaded, setLoaded] = useState(false);
+  const [licenseState, setLicenseState] = useState<LicenseState>("checking");
+  const [licenseError, setLicenseError] = useState("");
 
   useEffect(() => {
     try {
@@ -95,10 +114,83 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+
+    const checkSavedLicense = async () => {
+      let saved: SavedLicense | null = null;
+      try {
+        const stored = localStorage.getItem(LICENSE_STORAGE_KEY);
+        if (stored) saved = JSON.parse(stored) as SavedLicense;
+      } catch {
+        localStorage.removeItem(LICENSE_STORAGE_KEY);
+      }
+
+      if (!saved?.key) {
+        if (active) setLicenseState("locked");
+        return;
+      }
+
+      try {
+        const result = await requestLicenseVerification(saved.key);
+        if (!active) return;
+        if (result.valid) {
+          localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify({
+            key: saved.key,
+            verifiedAt: new Date().toISOString(),
+          } satisfies SavedLicense));
+          setLicenseState("unlocked");
+        } else {
+          localStorage.removeItem(LICENSE_STORAGE_KEY);
+          setLicenseError(result.message);
+          setLicenseState("locked");
+        }
+      } catch {
+        if (!active) return;
+        setLicenseError("We could not check your licence just now. Please try again.");
+        setLicenseState("locked");
+      }
+    };
+
+    void checkSavedLicense();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     if (loaded) localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }, [data, loaded]);
 
-  if (!loaded) return null;
+  const unlock = async (licenseKey: string) => {
+    setLicenseState("verifying");
+    setLicenseError("");
+    try {
+      const result = await requestLicenseVerification(licenseKey);
+      if (!result.valid) {
+        setLicenseError(result.message);
+        setLicenseState("locked");
+        return;
+      }
+      localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify({
+        key: licenseKey.trim().toUpperCase(),
+        verifiedAt: new Date().toISOString(),
+      } satisfies SavedLicense));
+      setLicenseState("unlocked");
+    } catch {
+      setLicenseError("We could not check your licence just now. Please try again.");
+      setLicenseState("locked");
+    }
+  };
+
+  if (!loaded || licenseState === "checking") return <LicenseLoading />;
+
+  if (licenseState !== "unlocked") {
+    return (
+      <LicenseGate
+        verifying={licenseState === "verifying"}
+        error={licenseError}
+        onUnlock={unlock}
+      />
+    );
+  }
 
   if (step === 0) {
     return (
@@ -161,6 +253,87 @@ export default function Home() {
           />
         )}
       </section>
+    </main>
+  );
+}
+
+function LicenseLoading() {
+  return (
+    <main className="license-shell license-loading" aria-label="Checking licence">
+      <Brand />
+      <span className="license-spinner" />
+      <p>Checking your access…</p>
+    </main>
+  );
+}
+
+function LicenseGate({
+  verifying,
+  error,
+  onUnlock,
+}: {
+  verifying: boolean;
+  error: string;
+  onUnlock: (licenseKey: string) => Promise<void>;
+}) {
+  const [licenseKey, setLicenseKey] = useState("");
+
+  return (
+    <main className="license-shell">
+      <header>
+        <Brand />
+        <span className="version license-version">Licensed access</span>
+      </header>
+      <section className="license-card">
+        <span className="license-icon">✓</span>
+        <p className="eyebrow">Welcome to Coaching Hospitality</p>
+        <h1>Unlock your team tracker.</h1>
+        <p className="license-intro">
+          Enter the personal licence key from your Gumroad receipt. You only need
+          to do this once on each browser you use.
+        </p>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (licenseKey.trim()) void onUnlock(licenseKey);
+          }}
+        >
+          <label>
+            Your licence key
+            <input
+              autoFocus
+              autoComplete="off"
+              spellCheck={false}
+              value={licenseKey}
+              onChange={(event) => setLicenseKey(event.target.value.toUpperCase())}
+              placeholder="XXXX-XXXX-XXXX-XXXX"
+              aria-describedby={error ? "license-error" : "license-help"}
+            />
+          </label>
+          {error ? (
+            <p className="license-error" id="license-error" role="alert">{error}</p>
+          ) : (
+            <p className="license-help" id="license-help">
+              You&apos;ll find this beneath “Licence key” on your purchase page.
+            </p>
+          )}
+          <button className="primary license-button" disabled={verifying || !licenseKey.trim()}>
+            {verifying ? "Checking licence…" : "Unlock my tracker"}
+            {!verifying && <span>→</span>}
+          </button>
+        </form>
+        <div className="license-privacy">
+          <span>◉</span>
+          <p>
+            <b>Your team data stays on this device.</b>
+            <br />
+            Only your licence key is checked; no employee information is sent.
+          </p>
+        </div>
+      </section>
+      <footer>
+        Purchased but can&apos;t find your key? Open your Gumroad receipt or library.
+      </footer>
     </main>
   );
 }
