@@ -32,6 +32,31 @@ button { color: inherit; }
 .secondary { border: 1px solid var(--line); background: white; }
 .link { border: 0; background: none; color: var(--green); font-size: 11px; font-weight: 800; cursor: pointer; }
 
+.license-shell { min-height: 100vh; background: var(--cream); padding: 34px clamp(24px, 7vw, 100px); display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.license-shell::before { content: ""; position: absolute; width: 620px; height: 620px; border-radius: 50%; background: #1d5647; right: -260px; top: -270px; }
+.license-shell header { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+.license-version { color: white; }
+.license-card { width: min(510px, 100%); margin: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: clamp(28px, 4vw, 44px); box-shadow: 0 24px 70px rgba(20, 51, 41, .13); position: relative; z-index: 1; }
+.license-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; background: #dfeee7; color: var(--green); font-size: 21px; margin-bottom: 24px; }
+.license-card > .eyebrow { margin: 0 0 9px; }
+.license-card h1 { font: bold clamp(34px, 4vw, 48px)/1.04 Georgia, serif; letter-spacing: -.04em; margin: 0 0 14px; }
+.license-intro { color: var(--muted); font: 14px/1.6 Georgia, serif; margin: 0 0 27px; }
+.license-card form label { margin-bottom: 0; }
+.license-card form input { font: 700 13px/1 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.license-help, .license-error { font-size: 9px; line-height: 1.45; margin: 8px 1px 0; }
+.license-help { color: #7d8983; }
+.license-error { color: #a54f3b; background: #fbeae5; border-radius: 7px; padding: 9px 10px; }
+.license-button { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-top: 19px; padding: 15px 17px; }
+.license-privacy { display: flex; align-items: flex-start; gap: 11px; background: #e8f0ec; border: 1px solid #cfe0d8; border-radius: 9px; padding: 13px; margin-top: 20px; }
+.license-privacy > span { color: var(--green-2); font-size: 15px; }
+.license-privacy p { color: #49675b; font-size: 9px; line-height: 1.5; margin: 0; }
+.license-shell footer { color: #77827d; font-size: 9px; position: relative; z-index: 1; }
+.license-loading { align-items: center; justify-content: center; gap: 16px; color: var(--muted); font-size: 10px; }
+.license-loading::before { display: none; }
+.license-loading p { margin: 0; }
+.license-spinner { width: 28px; height: 28px; border: 3px solid #d5ddd8; border-top-color: var(--green); border-radius: 50%; animation: license-spin .8s linear infinite; }
+@keyframes license-spin { to { transform: rotate(360deg); } }
+
 .welcome { min-height: 100vh; background: var(--cream); position: relative; overflow: hidden; padding: 34px clamp(28px, 7vw, 100px); display: flex; flex-direction: column; }
 .welcome::after { content: ""; position: absolute; width: 760px; height: 760px; border-radius: 50%; background: #1d5647; right: -180px; top: -100px; }
 .welcome header { display: flex; align-items: center; justify-content: space-between; z-index: 1; }
@@ -381,6 +406,11 @@ label small { display: block; font-weight: 400; color: #89938e; margin-top: 6px;
 .data-toast { position: fixed; right: 24px; bottom: 24px; z-index: 80; background: #173f32; color: white; border-radius: 8px; padding: 12px 16px; box-shadow: 0 15px 35px rgba(10,35,26,.22); font-size: 9px; }
 
 @media (max-width: 760px) {
+  .license-shell { padding: 25px 20px 32px; }
+  .license-shell::before { width: 390px; height: 390px; right: -240px; top: -220px; }
+  .license-version { color: var(--green); }
+  .license-card { margin-block: 55px 35px; padding: 27px 22px; }
+  .license-shell footer { text-align: center; }
   .welcome { padding: 25px 22px 60px; }
   .welcome::after { width: 480px; height: 480px; right: -280px; top: -270px; }
   .version { color: var(--green); }
