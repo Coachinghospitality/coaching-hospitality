@@ -1,0 +1,21 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {localApp} from './local.mjs';
+test('two guests share one list; retries and put-backs preserve ownership', async () => {
+  const fetch = localApp();
+  const [a,b] = [crypto.randomUUID(),crypto.randomUUID()];
+  const call = (key,method='GET',id='') => fetch(new Request('https://shower.test/api/gifts'+(id?'/'+id:''),{method,headers:{'X-Guest-Key':key}}));
+  const list = async key => (await call(key)).json();
+  const [first,...rest] = await list(a);
+  assert.equal(rest.length,23);
+  const id = first.id;
+  const pair = await Promise.all([call(a,'POST',id),call(b,'POST',id)]);
+  assert.deepEqual(pair.map(r=>r.status).sort(),[200,409]);
+  const [winner,other] = pair[0].status === 200 ? [a,b] : [b,a];
+  assert.equal((await call(winner,'POST',id)).status,200);
+  assert.equal((await list(winner)).find(g=>g.id===id).mine,true);
+  await call(other,'DELETE',id);
+  assert.equal((await list(other)).some(g=>g.id===id),false);
+  await call(winner,'DELETE',id);
+  assert.equal((await list(other)).find(g=>g.id===id).mine,false);
+});
