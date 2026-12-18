@@ -7,7 +7,8 @@
     {
       "binding": "DB",
       "database_name": "delias-shower-gifts",
-      "migrations_dir": "drizzle"
+      "migrations_dir": "drizzle",
+      "database_id": "7656ff99-24ac-46d9-aada-9fa78fa3378b"
     }
   ]
 }
