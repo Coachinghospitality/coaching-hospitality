@@ -10,16 +10,30 @@ export function registry({page, gifts}) {
     }
     const giftRoute = /^\/api\/gifts\/([a-z0-9-]+)$/.exec(url.pathname);
     const listing = url.pathname === '/api/gifts' && request.method === 'GET';
-    if (!listing && !(giftRoute && known.has(giftRoute[1]))) return json({}, 404);
+    const locking = url.pathname === '/api/lock' && request.method === 'POST';
+    if (!listing && !locking && !(giftRoute && known.has(giftRoute[1]))) return json({}, 404);
     const guest = request.headers.get('X-Guest-Key');
     if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(guest || '')) return json({}, 400);
     try {
       if (listing) {
-        const {results} = await env.DB.prepare('SELECT gift_id, guest_key = ? AS mine FROM reservations').bind(guest).all();
-        const taken = new Map(results.map(row => [row.gift_id, Boolean(row.mine)]));
-        return json(gifts.filter(gift => !taken.has(gift.id) || taken.get(gift.id)).map(gift => ({...gift, mine:taken.has(gift.id)})));
+        const {results} = await env.DB.prepare('SELECT gift_id, guest_key = ? AS mine, locked FROM reservations').bind(guest).all();
+        const taken = new Map(results.map(row => [row.gift_id, row]));
+        return json(gifts.filter(gift => !taken.has(gift.id) || taken.get(gift.id).mine).map(gift => ({...gift, mine:taken.has(gift.id), locked:Boolean(taken.get(gift.id)?.locked)})));
       }
       if (request.headers.get('Origin') && request.headers.get('Origin') !== url.origin) return json({}, 403);
+      if (locking) {
+        const ids = await request.json().catch(() => null);
+        if (!Array.isArray(ids) || !ids.length || ids.length > known.size ||
+            ids.some(id => !known.has(id)) || new Set(ids).size !== ids.length) return json({},400);
+        const slots = ids.map(() => '?').join(',');
+        // Confirm exactly the reviewed gifts, all together, even if another tab changed the basket.
+        const owned = 'guest_key = ? AND gift_id IN (' + slots + ')';
+        const result = await env.DB.prepare(
+          'UPDATE reservations SET locked=1 WHERE ' + owned +
+          ' AND (SELECT COUNT(*) FROM reservations WHERE ' + owned + ') = ?'
+        ).bind(guest,...ids,guest,...ids,ids.length).run();
+        return json({}, result.meta.changes === ids.length ? 200 : 409);
+      }
       const id = giftRoute[1];
       if (request.method === 'POST') {
         // The primary key and conditional update make retries safe and admit only one guest.
@@ -29,7 +43,9 @@ export function registry({page, gifts}) {
         return json({}, result.meta.changes ? 200 : 409);
       }
       if (request.method === 'DELETE') {
-        await env.DB.prepare('DELETE FROM reservations WHERE gift_id=? AND guest_key=?').bind(id,guest).run();
+        await env.DB.prepare('DELETE FROM reservations WHERE gift_id=? AND guest_key=? AND locked=0').bind(id,guest).run();
+        const {results} = await env.DB.prepare('SELECT 1 FROM reservations WHERE gift_id=? AND guest_key=? AND locked=1').bind(id,guest).all();
+        if (results.length) return json({},409);
         return json({});
       }
       return json({},405);

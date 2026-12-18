@@ -27,16 +27,45 @@ h1,h2,h3,dialog strong{font-family:Georgia,serif;font-weight:normal}h1{font-size
 .print img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
 .christmas{grid-area:1/1;transform:rotate(-7deg)}.flowers{grid-area:1/3;transform:rotate(7deg)}
 @media(max-width:670px){.hero{grid-template-columns:1fr 1fr;gap:1.25rem .55rem;padding-top:1.75rem}.print{width:min(100%,7.5rem);padding:.32rem .32rem 1rem}.christmas{grid-area:1/1;justify-self:end}.flowers{grid-area:1/2;justify-self:start}.hero .paper{grid-area:2/1/3/3}.hero .sun{display:none}.hero h1{font-size:clamp(2.45rem,9vw,3.65rem)}}
+
+body{isolation:isolate;min-height:100vh}
+#coast{position:fixed;z-index:-1;inset:-5vh 0 auto;width:100%;height:110vh;object-fit:cover;object-position:64% center;pointer-events:none;opacity:.66}
+.lockbar{position:sticky;bottom:max(.6rem,env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;justify-content:space-between;gap:.7rem;background:#fffaf8;border:1px solid #a8c8ce;border-radius:.9rem;padding:.65rem 1rem;box-shadow:0 4px 20px #18445224}
+.lockbar[hidden]{display:none}.lockbar a{color:var(--wine)}.lockbar .primary{font-weight:600}
+.locked-label{color:#335c4c;font-weight:600;font-size:.9rem}
+#lock-confirm ul{margin:.8rem 0;padding-left:1.35rem}
+#mine{scroll-margin-top:1rem}.filters button:not([aria-pressed=true]){background:#fffbfae6}
+@media(max-width:400px){.lockbar{padding:.55rem .65rem}.lockbar .primary{padding:.65rem}}
+@media(prefers-reduced-motion:reduce){#coast{transform:none!important}}
 </style>
+<img id="coast" src="photos/coast.svg" alt="" aria-hidden="true">
 <main>
 <header class="hero"><figure class="print christmas"><img src="photos/delia-christmas.jpg" width="135" height="169" alt="Delia smiling beside a lit Christmas tree"></figure><figure class="print flowers"><img src="photos/delia-flowers.jpg" width="135" height="169" alt="Delia holding a little red vase of white flowers"></figure><div class="paper"><div class="sun" aria-hidden="true"></div><h1>Delia’s baby shower</h1><p>Please choose <strong>2 or 3 gifts each</strong> for Delia and baby. Once you reserve a gift, it comes off the list for the other guests.</p></div><div class="sea" aria-hidden="true"></div><i aria-hidden="true" class="flower f1"></i><i aria-hidden="true" class="flower f2"></i><i aria-hidden="true" class="flower f3"></i><i aria-hidden="true" class="flower f4"></i></header>
 <p id="feedback" class="feedback" role="status"></p>
-<section id="mine" class="mine" hidden><h2>Your gifts</h2><p class="hint">Return here in the same browser to see your choices or put a gift back.</p><div class="grid" id="own"></div></section>
-<section class="board"><div class="head"><h2>The gift list</h2><span class="count" id="count"></span></div><p class="buying-note">Reserving a gift is your promise to buy it. Once you’ve reserved your gifts, please buy them from Amazon or any shop you like.</p><nav class="filters" aria-label="Filter gifts" id="filters"></nav><p id="note" class="hint"></p><div id="gifts" class="grid"><p>Loading gifts…</p></div></section>
+<section id="mine" class="mine" hidden><h2>Your gifts</h2><p class="hint">You can put a gift back until you lock it in. Return in the same browser to see your list.</p><div class="grid" id="own"></div></section>
+<section class="board"><div class="head"><h2>The gift list</h2><span class="count" id="count"></span></div><p class="buying-note">Reserving a gift is your promise to buy it. Choose your gifts, then select “Lock in my gifts” to confirm. Please buy them from Amazon or any shop you like.</p><nav class="filters" aria-label="Filter gifts" id="filters"></nav><p id="note" class="hint"></p><div id="gifts" class="grid"><p>Loading gifts…</p></div></section>
 <dialog id="confirm"><strong id="question"></strong><p id="explain"></p><div class="buttons"><button id="yes" class="primary"></button><button id="no" class="secondary" autofocus>Cancel</button></div></dialog>
+<div class="lockbar" id="lockbar" hidden><a href="#mine" id="basket-count"></a><button class="primary" id="review-lock">Lock in my gifts</button></div>
+<dialog id="lock-confirm" aria-labelledby="lock-title"><strong id="lock-title">Lock in these gifts?</strong><ul id="lock-list"></ul><p>You’re promising to buy each gift listed here. Once locked in, your choices are final. Please buy them separately from Amazon or a shop you like.</p><div class="buttons"><button id="lock-yes" class="primary">Yes, lock them in</button><button id="lock-no" class="secondary" autofocus>Go back</button></div></dialog>
 </main>
 <script type="module">
 const el = id => document.getElementById(id);
+const coast = el('coast');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let frame = 0;
+function positionCoast() {
+  frame = 0;
+  const distance = document.documentElement.scrollHeight - innerHeight;
+  const progress = distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0;
+  coast.style.transform = motion.matches ? 'none' : 'translateY(' + ((.5 - progress) * 8) + 'vh)';
+}
+function requestCoastPosition() {
+  if (!frame) frame = requestAnimationFrame(positionCoast);
+}
+addEventListener('scroll',requestCoastPosition,{passive:true});
+addEventListener('resize',requestCoastPosition);
+motion.addEventListener('change',requestCoastPosition);
+positionCoast();
 const make = (tag, cls, value) => {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -50,6 +79,9 @@ function render() {
   const mine = items.filter(g => g.mine);
   el('count').textContent = available.length + ' available';
   el('mine').hidden = !mine.length;
+  const pending = mine.filter(g => !g.locked);
+  el('lockbar').hidden = pending.length === 0;
+  el('basket-count').textContent = pending.length + (pending.length === 1 ? ' gift to lock in' : ' gifts to lock in');
   el('own').replaceChildren(...mine.map(card));
   el('gifts').replaceChildren(...available.map(card));
   if (!available.length) el('gifts').append(make('p','hint',active === groups[0] ? 'Every gift has been reserved. Thank you!' : 'All gifts in this group have been reserved.'));
@@ -63,6 +95,10 @@ function card(g) {
   const details = make('div','details'); details.append(make('h3','name',g.name));
   if (g.group === 'Baby clothes') details.append(make('small','hint','Must be cotton'));
   if (g.shop) {const a = make('a','','View gift'); a.href=g.shop; a.target='_blank'; a.rel='noopener noreferrer'; details.append(document.createElement('br'),a);}
+  if (g.locked) {
+    row.append(art,details,make('span','locked-label','✓ Locked in'));
+    return row;
+  }
   const b = make('button','action',g.mine ? 'Put back' : 'Reserve');
   b.setAttribute('aria-label',b.textContent + ' ' + g.name);
   b.onclick = () => {
@@ -94,6 +130,30 @@ async function refresh() {
     feedback('Couldn’t refresh the list. We’ll try again shortly.'); el('feedback').dataset.offline = '1';
   } finally {reading = false;}
 }
+let reviewed = [];
+el('review-lock').onclick = () => {
+  reviewed = items.filter(g => g.mine && !g.locked);
+  if (!reviewed.length || busy) return;
+  el('lock-list').replaceChildren(...reviewed.map(g => make('li','',g.name)));
+  el('lock-confirm').showModal();
+};
+el('lock-no').onclick = () => el('lock-confirm').close();
+el('lock-yes').onclick = async () => {
+  if (busy || !reviewed.length) return;
+  busy = true; revision++; el('lock-yes').disabled = true;
+  try {
+    const response = await fetch('/api/lock',{method:'POST',headers:{'Content-Type':'application/json','X-Guest-Key':guest},body:JSON.stringify(reviewed.map(g => g.id))});
+    if (response.status === 409) feedback('Your choices changed. Please review your gifts and try again.');
+    else if (!response.ok) throw Error();
+    else feedback('Your gifts are locked in. Thank you! You can now go ahead and buy them.');
+    delete el('feedback').dataset.offline;
+  } catch {feedback('We couldn’t confirm your choices. Check Your gifts and try again if needed.');}
+  finally {
+    el('lock-confirm').close(); busy = false; el('lock-yes').disabled = false;
+    el('feedback').scrollIntoView({block:'start'});
+    await refresh();
+  }
+};
 el('no').onclick = () => el('confirm').close();
 el('yes').onclick = async () => {
   if (busy) return;
@@ -101,7 +161,7 @@ el('yes').onclick = async () => {
   el('yes').disabled = true; el('confirm').close();
   try {
     const res = await fetch('/api/gifts/' + g.id,{method:g.mine ? 'DELETE' : 'POST',headers:{'X-Guest-Key':guest}});
-    if (res.status === 409) feedback('Someone just reserved that gift. Please choose another.');
+    if (res.status === 409) feedback(g.mine ? 'This gift is already locked in.' : 'Someone just reserved that gift. Please choose another.');
     else if (!res.ok) throw Error();
     else feedback(g.mine ? g.name + ' is available again.' : 'Reserved for you: ' + g.name + '.');
     delete el('feedback').dataset.offline;

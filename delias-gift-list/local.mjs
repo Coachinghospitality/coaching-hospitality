@@ -7,6 +7,9 @@ const dir = name => new URL(name, import.meta.url);
 export function localApp(filename = ':memory:') {
   const db = new DatabaseSync(filename);
   if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='reservations'").get()) db.exec(readFileSync(dir('drizzle/0000_reservations.sql'),'utf8'));
+  if (!db.prepare("PRAGMA table_info(reservations)").all().some(col => col.name === 'locked')) {
+    db.exec(readFileSync(dir('drizzle/0001_lock_gifts.sql'),'utf8'));
+  }
   const DB = {prepare(sql) {
     const stmt = db.prepare(sql);
     return {bind(...args) {return {
