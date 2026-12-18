@@ -1,6 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
+import {loadPage} from './page.mjs';
 import {registry} from './registry.mjs';
 const dir = name => new URL(name, import.meta.url);
 export function localApp(filename = ':memory:') {
@@ -13,7 +14,7 @@ export function localApp(filename = ':memory:') {
       run: async () => ({meta:stmt.run(...args)})
     };}};
   }};
-  const app = registry({page:readFileSync(dir('index.html'),'utf8'),gifts:JSON.parse(readFileSync(dir('gifts.json'),'utf8'))});
+  const app = registry({page:loadPage(),gifts:JSON.parse(readFileSync(dir('gifts.json'),'utf8'))});
   return request => app.fetch(request,{DB});
 }
 if (import.meta.main) {

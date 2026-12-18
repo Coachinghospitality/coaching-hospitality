@@ -1,8 +1,9 @@
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
+import {loadPage} from './page.mjs';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = name => readFile(name, 'utf8');
-const [worker, page, catalog] = await Promise.all(['registry.mjs','index.html','gifts.json'].map(read));
+const [worker, page, catalog] = await Promise.all([read('registry.mjs'), loadPage(), read('gifts.json')]);
 const gifts = JSON.parse(catalog);
 const ids = new Set();
 for (const gift of gifts) {
