@@ -22,16 +22,21 @@ export function registry({page, gifts}) {
       }
       if (request.headers.get('Origin') && request.headers.get('Origin') !== url.origin) return json({}, 403);
       if (locking) {
-        const ids = await request.json().catch(() => null);
+        const choice = await request.json().catch(() => null);
+        const ids = choice?.gifts;
+        const name = typeof choice?.name === 'string' ? choice.name.trim() : '';
+        if (!name || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name)) return json({},400);
         if (!Array.isArray(ids) || !ids.length || ids.length > known.size ||
             ids.some(id => !known.has(id)) || new Set(ids).size !== ids.length) return json({},400);
         const slots = ids.map(() => '?').join(',');
         // Confirm exactly the reviewed gifts, all together, even if another tab changed the basket.
         const owned = 'guest_key = ? AND gift_id IN (' + slots + ')';
+        const labels = Object.fromEntries(gifts.filter(g => ids.includes(g.id)).map(g => [g.id,g.name]));
         const result = await env.DB.prepare(
-          'UPDATE reservations SET locked=1 WHERE ' + owned +
+          'UPDATE reservations SET locked=1, buyer_name=COALESCE(buyer_name, ?), ' +
+          'gift_name=COALESCE(gift_name,(SELECT value FROM json_each(?) WHERE key=gift_id)) WHERE ' + owned +
           ' AND (SELECT COUNT(*) FROM reservations WHERE ' + owned + ') = ?'
-        ).bind(guest,...ids,guest,...ids,ids.length).run();
+        ).bind(name,JSON.stringify(labels),guest,...ids,guest,...ids,ids.length).run();
         return json({}, result.meta.changes === ids.length ? 200 : 409);
       }
       const id = giftRoute[1];

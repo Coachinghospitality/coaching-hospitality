@@ -15,6 +15,13 @@
       "when": 1797552001000,
       "tag": "0001_lock_gifts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797552002000,
+      "tag": "0002_buyer_names",
+      "breakpoints": true
     }
   ]
 }

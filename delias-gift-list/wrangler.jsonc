@@ -1,0 +1,13 @@
+{
+  "name": "delias-shower",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "delias-shower-gifts",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}

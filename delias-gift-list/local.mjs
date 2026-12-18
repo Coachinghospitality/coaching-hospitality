@@ -10,6 +10,13 @@ export function localApp(filename = ':memory:') {
   if (!db.prepare("PRAGMA table_info(reservations)").all().some(col => col.name === 'locked')) {
     db.exec(readFileSync(dir('drizzle/0001_lock_gifts.sql'),'utf8'));
   }
+  if (!db.prepare("PRAGMA table_info(reservations)").all().some(col => col.name === 'buyer_name')) {
+    db.exec('BEGIN');
+    try {
+      db.exec(readFileSync(dir('drizzle/0002_buyer_names.sql'),'utf8'));
+      db.exec('COMMIT');
+    } catch (error) { db.exec('ROLLBACK'); throw error; }
+  }
   const DB = {prepare(sql) {
     const stmt = db.prepare(sql);
     return {bind(...args) {return {
@@ -25,7 +32,7 @@ if (import.meta.main) {
   const port = Number(process.env.PORT || 4173);
   createServer(async (req,res) => {
     try {
-      const result = await fetch(new Request(new URL(req.url,'http://localhost:'+port),{method:req.method,headers:req.headers}));
+      const result = await fetch(new Request(new URL(req.url,'http://localhost:'+port),{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method) ? undefined : req,duplex:'half'}));
       res.writeHead(result.status,Object.fromEntries(result.headers)); res.end(await result.text());
     } catch {res.writeHead(500); res.end();}
   }).listen(port,'127.0.0.1',() => console.log('http://localhost:'+port));

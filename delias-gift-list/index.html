@@ -37,6 +37,8 @@ body{isolation:isolate;min-height:100vh}
 #mine{scroll-margin-top:1rem}.filters button:not([aria-pressed=true]){background:#fffbfae6}
 @media(max-width:400px){.lockbar{padding:.55rem .65rem}.lockbar .primary{padding:.65rem}}
 @media(prefers-reduced-motion:reduce){#coast{transform:none!important}}
+#buyer-name{width:100%;padding:.6rem .7rem;font:inherit;color:var(--ink);border:1px solid #9eb8c1;border-radius:.5rem;margin:.25rem 0}
+#buyer-help{display:block;margin:0 0 1rem}
 </style>
 <img id="coast" src="photos/coast.svg" alt="" aria-hidden="true">
 <main>
@@ -46,7 +48,7 @@ body{isolation:isolate;min-height:100vh}
 <section class="board"><div class="head"><h2>The gift list</h2><span class="count" id="count"></span></div><p class="buying-note">Reserving a gift is your promise to buy it. Choose your gifts, then select “Lock in my gifts” to confirm. Please buy them from Amazon or any shop you like.</p><nav class="filters" aria-label="Filter gifts" id="filters"></nav><p id="note" class="hint"></p><div id="gifts" class="grid"><p>Loading gifts…</p></div></section>
 <dialog id="confirm"><strong id="question"></strong><p id="explain"></p><div class="buttons"><button id="yes" class="primary"></button><button id="no" class="secondary" autofocus>Cancel</button></div></dialog>
 <div class="lockbar" id="lockbar" hidden><a href="#mine" id="basket-count"></a><button class="primary" id="review-lock">Lock in my gifts</button></div>
-<dialog id="lock-confirm" aria-labelledby="lock-title"><strong id="lock-title">Lock in these gifts?</strong><ul id="lock-list"></ul><p>You’re promising to buy each gift listed here. Once locked in, your choices are final. Please buy them separately from Amazon or a shop you like.</p><div class="buttons"><button id="lock-yes" class="primary">Yes, lock them in</button><button id="lock-no" class="secondary" autofocus>Go back</button></div></dialog>
+<dialog id="lock-confirm" aria-labelledby="lock-title"><strong id="lock-title">Lock in these gifts?</strong><ul id="lock-list"></ul><label for="buyer-name">Your first name</label><input id="buyer-name" name="buyer" autocomplete="given-name" maxlength="80" required aria-describedby="buyer-help"><small id="buyer-help" class="hint">This helps the organiser see who’s buying each gift. Your name stays off the guest list.</small><p>You’re promising to buy each gift listed here. Once locked in, your choices are final. Please buy them separately from Amazon or a shop you like.</p><div class="buttons"><button id="lock-yes" class="primary">Yes, lock them in</button><button id="lock-no" class="secondary" autofocus>Go back</button></div></dialog>
 </main>
 <script type="module">
 const el = id => document.getElementById(id);
@@ -140,9 +142,12 @@ el('review-lock').onclick = () => {
 el('lock-no').onclick = () => el('lock-confirm').close();
 el('lock-yes').onclick = async () => {
   if (busy || !reviewed.length) return;
+  const buyer = el('buyer-name');
+  buyer.value = buyer.value.trim();
+  if (!buyer.reportValidity()) return;
   busy = true; revision++; el('lock-yes').disabled = true;
   try {
-    const response = await fetch('/api/lock',{method:'POST',headers:{'Content-Type':'application/json','X-Guest-Key':guest},body:JSON.stringify(reviewed.map(g => g.id))});
+    const response = await fetch('/api/lock',{method:'POST',headers:{'Content-Type':'application/json','X-Guest-Key':guest},body:JSON.stringify({gifts:reviewed.map(g => g.id),name:buyer.value})});
     if (response.status === 409) feedback('Your choices changed. Please review your gifts and try again.');
     else if (!response.ok) throw Error();
     else feedback('Your gifts are locked in. Thank you! You can now go ahead and buy them.');
