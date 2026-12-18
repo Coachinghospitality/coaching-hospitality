@@ -1,0 +1,194 @@
+[
+  {
+    "id": "sleepsuits",
+    "name": "Newborn sleepsuits",
+    "icon": "👶",
+    "group": "Baby clothes",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "bodysuits",
+    "name": "Short- or long-sleeved bodysuits",
+    "icon": "👕",
+    "group": "Baby clothes",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "cardigan",
+    "name": "Cardigan or sweatshirt (buzo)",
+    "icon": "🧶",
+    "group": "Baby clothes",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "hats",
+    "name": "Newborn hats",
+    "icon": "🧢",
+    "group": "Baby clothes",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "socks",
+    "name": "Baby socks",
+    "icon": "🧦",
+    "group": "Baby clothes",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "one-piece",
+    "name": "Outdoor one-piece",
+    "icon": "🧥",
+    "group": "Baby clothes",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "nappies",
+    "name": "Nappies",
+    "icon": "🧷",
+    "group": "Changing & bath",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "wipes",
+    "name": "Cotton wool or fragrance-free wipes",
+    "icon": "☁️",
+    "group": "Changing & bath",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "mat",
+    "name": "Changing mat",
+    "icon": "🧺",
+    "group": "Changing & bath",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "bags",
+    "name": "Nappy bags",
+    "icon": "🛍️",
+    "group": "Changing & bath",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "barrier",
+    "name": "Barrier cream",
+    "icon": "🧴",
+    "group": "Changing & bath",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "bath",
+    "name": "Baby bath support",
+    "icon": "🛁",
+    "group": "Changing & bath",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "file",
+    "name": "Baby nail file",
+    "icon": "🫧",
+    "group": "Changing & bath",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "brush",
+    "name": "Baby hairbrush",
+    "icon": "🪮",
+    "group": "Changing & bath",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "rash",
+    "name": "Nappy rash cream",
+    "icon": "🧴",
+    "group": "Changing & bath",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "gown",
+    "name": "Dressing gown",
+    "icon": "👘",
+    "group": "For Delia & feeding",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "bras",
+    "name": "Nursing bras",
+    "icon": "🎀",
+    "group": "For Delia & feeding",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "pads",
+    "name": "Breast pads",
+    "icon": "☁️",
+    "group": "For Delia & feeding",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "cream",
+    "name": "Nipple cream",
+    "icon": "🧴",
+    "group": "For Delia & feeding",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "pillow",
+    "name": "Nursing pillow",
+    "icon": "🛏️",
+    "group": "For Delia & feeding",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "muslins",
+    "name": "Muslin cloths",
+    "icon": "🧺",
+    "group": "For Delia & feeding",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "pump",
+    "name": "Breast pump",
+    "icon": "🍼",
+    "group": "For Delia & feeding",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "tops",
+    "name": "Breastfeeding-friendly tops",
+    "icon": "👚",
+    "group": "For Delia & feeding",
+    "picture": "",
+    "shop": ""
+  },
+  {
+    "id": "slippers",
+    "name": "Slippers or fluffy socks",
+    "icon": "🧦",
+    "group": "For Delia & feeding",
+    "picture": "",
+    "shop": ""
+  }
+]
