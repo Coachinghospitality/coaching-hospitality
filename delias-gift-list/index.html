@@ -42,13 +42,13 @@ body{isolation:isolate;min-height:100vh}
 </style>
 <img id="coast" src="photos/coast.svg" alt="" aria-hidden="true">
 <main>
-<header class="hero"><figure class="print christmas"><img src="photos/delia-christmas.jpg" width="135" height="169" alt="Delia smiling beside a lit Christmas tree"></figure><figure class="print flowers"><img src="photos/delia-flowers.jpg" width="135" height="169" alt="Delia holding a little red vase of white flowers"></figure><div class="paper"><div class="sun" aria-hidden="true"></div><h1>Delia’s baby shower</h1><p>Please choose <strong>2 or 3 gifts each</strong> for Delia and baby. Once you reserve a gift, it comes off the list for the other guests.</p></div><div class="sea" aria-hidden="true"></div><i aria-hidden="true" class="flower f1"></i><i aria-hidden="true" class="flower f2"></i><i aria-hidden="true" class="flower f3"></i><i aria-hidden="true" class="flower f4"></i></header>
+<header class="hero"><figure class="print christmas"><img src="photos/delia-christmas.jpg" width="135" height="169" alt="Delia smiling beside a lit Christmas tree"></figure><figure class="print flowers"><img src="photos/delia-flowers.jpg" width="135" height="169" alt="Delia holding a little red vase of white flowers"></figure><div class="paper"><div class="sun" aria-hidden="true"></div><h1>Delia’s baby shower</h1><p>Feel free to choose more than one gift, but no pressure. Once you reserve a gift, it comes off the list for the other guests.</p></div><div class="sea" aria-hidden="true"></div><i aria-hidden="true" class="flower f1"></i><i aria-hidden="true" class="flower f2"></i><i aria-hidden="true" class="flower f3"></i><i aria-hidden="true" class="flower f4"></i></header>
 <p id="feedback" class="feedback" role="status"></p>
 <section id="mine" class="mine" hidden><h2>Your gifts</h2><p class="hint">You can put a gift back until you lock it in. Return in the same browser to see your list.</p><div class="grid" id="own"></div></section>
-<section class="board"><div class="head"><h2>The gift list</h2><span class="count" id="count"></span></div><p class="buying-note">Reserving a gift is your promise to buy it. Choose your gifts, then select “Lock in my gifts” to confirm. Please buy them from Amazon or any shop you like.</p><nav class="filters" aria-label="Filter gifts" id="filters"></nav><p id="note" class="hint"></p><div id="gifts" class="grid"><p>Loading gifts…</p></div></section>
+<section class="board"><div class="head"><h2>The gift list</h2><span class="count" id="count"></span></div><p class="buying-note">Reserving a gift is your promise to buy it. Choose your gifts, then select “Lock in my gifts” to confirm. Suggested shops include Mamas & Papas, Momcozy, Next and Amazon.</p><nav class="filters" aria-label="Filter gifts" id="filters"></nav><p id="note" class="hint"></p><div id="gifts" class="grid"><p>Loading gifts…</p></div></section>
 <dialog id="confirm"><strong id="question"></strong><p id="explain"></p><div class="buttons"><button id="yes" class="primary"></button><button id="no" class="secondary" autofocus>Cancel</button></div></dialog>
 <div class="lockbar" id="lockbar" hidden><a href="#mine" id="basket-count"></a><button class="primary" id="review-lock">Lock in my gifts</button></div>
-<dialog id="lock-confirm" aria-labelledby="lock-title"><strong id="lock-title">Lock in these gifts?</strong><ul id="lock-list"></ul><label for="buyer-name">Your first name</label><input id="buyer-name" name="buyer" autocomplete="given-name" maxlength="80" required aria-describedby="buyer-help"><small id="buyer-help" class="hint">This helps the organiser see who’s buying each gift. Your name stays off the guest list.</small><p>You’re promising to buy each gift listed here. Once locked in, your choices are final. Please buy them separately from Amazon or a shop you like.</p><div class="buttons"><button id="lock-yes" class="primary">Yes, lock them in</button><button id="lock-no" class="secondary" autofocus>Go back</button></div></dialog>
+<dialog id="lock-confirm" aria-labelledby="lock-title"><strong id="lock-title">Lock in these gifts?</strong><ul id="lock-list"></ul><label for="buyer-name">Your first name</label><input id="buyer-name" name="buyer" autocomplete="given-name" maxlength="80" required aria-describedby="buyer-help"><small id="buyer-help" class="hint">This helps the organiser see who’s buying each gift. Your name stays off the guest list.</small><p>You’re promising to buy each gift listed here. Once locked in, your choices are final. Suggested shops include Mamas & Papas, Momcozy, Next and Amazon.</p><div class="buttons"><button id="lock-yes" class="primary">Yes, lock them in</button><button id="lock-no" class="secondary" autofocus>Go back</button></div></dialog>
 </main>
 <script type="module">
 const el = id => document.getElementById(id);
@@ -87,7 +87,7 @@ function render() {
   el('own').replaceChildren(...mine.map(card));
   el('gifts').replaceChildren(...available.map(card));
   if (!available.length) el('gifts').append(make('p','hint',active === groups[0] ? 'Every gift has been reserved. Thank you!' : 'All gifts in this group have been reserved.'));
-  el('note').textContent = active === 'Baby clothes' ? 'All baby clothes must be cotton.' : '';
+  el('note').textContent = active === 'Baby clothes' ? 'Baby clothes: 100% Cotton' : '';
   for (const b of el('filters').children) b.setAttribute('aria-pressed',String(b.textContent === active));
 }
 function card(g) {
@@ -95,7 +95,7 @@ function card(g) {
   const art = make('div','art',g.icon); art.setAttribute('aria-hidden','true');
   if (g.picture) {const img = new Image(); img.src = g.picture; img.alt = ''; art.replaceChildren(img);}
   const details = make('div','details'); details.append(make('h3','name',g.name));
-  if (g.group === 'Baby clothes') details.append(make('small','hint','Must be cotton'));
+  if (g.group === 'Baby clothes') details.append(make('small','hint','100% Cotton'));
   if (g.shop) {const a = make('a','','View gift'); a.href=g.shop; a.target='_blank'; a.rel='noopener noreferrer'; details.append(document.createElement('br'),a);}
   if (g.locked) {
     row.append(art,details,make('span','locked-label','✓ Locked in'));
@@ -106,7 +106,7 @@ function card(g) {
   b.onclick = () => {
     selected = g;
     el('question').textContent = (g.mine ? 'Put back ' : 'Reserve ') + g.name.toLowerCase() + '?';
-    el('explain').textContent = g.mine ? 'Another guest will be able to choose this gift.' : 'By reserving this gift, you’re promising to buy it for Delia. Please buy it separately from Amazon or another shop of your choice.';
+    el('explain').textContent = g.mine ? 'Another guest will be able to choose this gift.' : 'By reserving this gift, you’re promising to buy it for Delia. Suggested shops include Mamas & Papas, Momcozy, Next and Amazon.';
     el('yes').textContent = g.mine ? 'Put gift back' : 'I’ll buy this gift';
     el('confirm').showModal();
   };
