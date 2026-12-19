@@ -7,7 +7,7 @@ test('two guests share one list; retries and put-backs preserve ownership', asyn
   const call = (key,method='GET',id='') => fetch(new Request('https://shower.test/api/gifts'+(id?'/'+id:''),{method,headers:{'X-Guest-Key':key}}));
   const list = async key => (await call(key)).json();
   const [first,...rest] = await list(a);
-  assert.equal(rest.length,23);
+  assert.ok(rest.some(gift => gift.id === 'playmat' && gift.group === 'Playtime'));
   const id = first.id;
   const pair = await Promise.all([call(a,'POST',id),call(b,'POST',id)]);
   assert.deepEqual(pair.map(r=>r.status).sort(),[200,409]);

@@ -190,5 +190,13 @@
     "group": "For Delia & feeding",
     "picture": "",
     "shop": ""
+  },
+  {
+    "id": "playmat",
+    "name": "Baby playmat",
+    "icon": "🧸",
+    "group": "Playtime",
+    "picture": "",
+    "shop": ""
   }
 ]

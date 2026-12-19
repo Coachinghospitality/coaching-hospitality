@@ -74,7 +74,7 @@ const make = (tag, cls, value) => {
   if (value) node.textContent = value;
   return node;
 };
-const groups = ['All gifts','Baby clothes','Changing & bath','For Delia & feeding'];
+const groups = ['All gifts','Baby clothes','Changing & bath','For Delia & feeding','Playtime'];
 let active = groups[0], items = [], last = '', selected, guest, reading = false, busy = false, revision = 0;
 function render() {
   const available = items.filter(g => !g.mine && (active === groups[0] || active === g.group));
